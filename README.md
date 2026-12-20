@@ -2,8 +2,6 @@
 
 Pugnare - verb (Latin) to fight, struggle with
 
-https://pugnare.health
-
 https://pugnarehealth.org
 
 Project to help people get the available savings on medical supplies and 

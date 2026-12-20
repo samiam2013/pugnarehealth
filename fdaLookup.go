@@ -75,7 +75,7 @@ func fetchLabelDocs(c *http.Client, appNumber string) ([]labelDoc, error) {
 	if err != nil {
 		return nil, fmt.Errorf("error building Drugs@FDA request: %w", err)
 	}
-	req.Header.Set("User-Agent", "pugnare.health/1.0")
+	req.Header.Set("User-Agent", "pugnarehealth.org/1.0")
 
 	resp, err := c.Do(req)
 	if err != nil {
