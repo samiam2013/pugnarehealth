@@ -90,7 +90,7 @@ func TestRenderIndexUXFeatures(t *testing.T) {
 		`data-government="true"`,
 		`data-cash="true"`,
 		// Full untruncated Ozempic criterion (>60 chars) must appear verbatim
-		`Household income that qualifies. Visit the NeedyMeds website, which lists the current Federal Poverty Level guidelines`,
+		`Household income within program limits (based on Federal Poverty Level guidelines)`,
 		// Full untruncated Admelog/Lantus criterion (>60 chars) must appear verbatim
 		`Annual household income at or below 400% of the Federal Poverty Level`,
 	}

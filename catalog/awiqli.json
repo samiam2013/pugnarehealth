@@ -1,10 +1,10 @@
 {
-    "ingredient_name": "Insulin icodec-abae 700 Units/mL",
+    "ingredient_name": "Insulin Icodec-abae 700 Units/mL",
     "brand_name": "Awiqli",
     "medicine_type": "Insulin",
     "administration_route": "Subcutaneous Injection",
     "dose_frequency": "Once Weekly",
-"savings": [
+    "savings": [
         {
             "type": "Copay Discount Card",
             "description": "Pay as little as $35 or no more than $55 for a 1-month supply",

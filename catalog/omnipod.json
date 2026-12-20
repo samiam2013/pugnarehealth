@@ -1,6 +1,6 @@
 {
     "list_position": 11,
-    "ingredient_name": "Insulin pump pods",
+    "ingredient_name": "Insulin Pump Pods",
     "brand_name": "Omnipod 5",
     "medicine_type": "Insulin Delivery System",
     "administration_route": "Tubeless Insulin Pump",
@@ -26,10 +26,10 @@
                 "government_insurance": false,
                 "cash_pay": false,
                 "other_criteria": [
-                    "requires valid Omnipod 5 and compatible CGM prescription",
-                    "insurance must cover Omnipod 5 Pods",
+                    "Requires a valid Omnipod 5 and compatible CGM prescription",
+                    "Insurance must cover Omnipod 5 Pods",
                     "US, Puerto Rico, and US territories only",
-                    "new to Pod Therapy only (coming from MDI or tubed pumps), never used Omnipod 5, Omnipod DASH, or original Omnipod"
+                    "New to pod therapy only (coming from multiple daily injections or a tubed pump); never used Omnipod 5, Omnipod DASH, or original Omnipod"
                 ]
             }
         },
@@ -43,12 +43,12 @@
                 "government_insurance": false,
                 "cash_pay": false,
                 "other_criteria": [
-                    "requires application with income verification",
+                    "Requires application with income verification",
                     "US resident",
-                    "must demonstrate financial need based on Insulet criteria",
-                    "valid Omnipod DASH or Omnipod 5 prescription",
-                    "must fill through Pharmacy channel",
-                    "copay card valid for 12 months"
+                    "Must demonstrate financial need based on Insulet criteria",
+                    "Valid Omnipod DASH or Omnipod 5 prescription",
+                    "Must fill through a pharmacy",
+                    "Copay card valid for 12 months"
                 ]
             }
         }

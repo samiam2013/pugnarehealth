@@ -6,13 +6,13 @@ https://pugnarehealth.org
 
 Project to help people get the available savings on medical supplies and 
 medicine needed for diseases on the metabolic health spectrum like diabetes, 
-oesity, ASCVD (athero-sclerotic cardio-vascular disease), etc.
+obesity, ASCVD (atherosclerotic cardiovascular disease), etc.
 
-It's structured as a bunch of JSON data and a github action that re-deploys
+It's structured as a bunch of JSON data and a GitHub Action that re-deploys
 the page daily after checking the FDA labels don't have updates (marking them as
-outdated on the  page if they do) via API. The hope is that with good enough 
+outdated on the page if they do) via API. The hope is that with good enough 
 validation anyone can request a change and as long as it passes CI I could basically
-approve it in without worry.
+approve it without worry.
 
 ## FDA label freshness checks
 

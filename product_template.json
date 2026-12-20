@@ -1,11 +1,26 @@
 {
-    "ingredient_name": "Acetaminophen",
-    "brand_name": "Tylenol",
-    "medicine_type": "NSAID",
-    "administration_route": "Oral Tablet",
-    "dose_frequency": "As needed every 4-6 hours",
-    "savings": "",
-    "phone": "",
-    "link": "",
-    "color_class": "gradient-red"
+    "ingredient_name": "Generic Ingredient Name",
+    "brand_name": "Brand Name",
+    "medicine_type": "GLP-1",
+    "administration_route": "Subcutaneous Injection",
+    "dose_frequency": "Once Weekly",
+    "savings": [
+        {
+            "type": "Copay Discount Card",
+            "description": "Pay as little as $25 a month if eligible",
+            "phone": "1-800-555-5555",
+            "link": "https://example.com/savings",
+            "eligibility": {
+                "private_insurance": true,
+                "government_insurance": false,
+                "cash_pay": false,
+                "other_criteria": [
+                    "Optional: list each extra requirement in sentence case"
+                ]
+            }
+        }
+    ],
+    "color_class": "gradient-blue",
+    "fda_label_file": "https://www.accessdata.fda.gov/drugsatfda_docs/label/YYYY/XXXXXXsXXXlbl.pdf",
+    "fda_label_file_updated": "YYYY-MM-DD"
 }

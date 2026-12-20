@@ -3,7 +3,7 @@
     "brand_name": "Apidra",
     "medicine_type": "Insulin",
     "administration_route": "Subcutaneous Injection",
-    "dose_frequency": "Bolus Dosing",
+    "dose_frequency": "Mealtime (Bolus) Dosing",
     "savings": [
         {
             "type": "Copay Discount Card",
@@ -21,13 +21,13 @@
             "link": "https://www.sanofipatientconnection.com/patient-assistance-connection",
             "phone": "1-888-847-1797",
             "eligibility": {
-                "private_insurance": true,
+                "private_insurance": false,
                 "government_insurance": false,
                 "cash_pay": true,
-                "other_criteria":[
+                "other_criteria": [
                     "Resident of the United States or Puerto Rico",
                     "Annual household income at or below 400% of the Federal Poverty Level",
-                    "Not covered by private insurance or ineligible through Medicaid, etc. (see more details at the link)"
+                    "No private insurance, and not eligible for Medicaid or other government coverage (see the link for details)"
                 ]
             }
         }
