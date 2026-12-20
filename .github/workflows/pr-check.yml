@@ -1,0 +1,30 @@
+# Validate catalog data, CSS color palette, tests, and URL reachability on pull requests
+name: Validate PR
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+      - name: Run tests
+        run: go test -v ./...
+      - name: Validate catalog and render
+        run: go run . -skip-update-check
+      - name: Verify catalog URLs
+        run: go run . -skip-update-check -check-links

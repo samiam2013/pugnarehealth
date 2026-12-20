@@ -1,0 +1,42 @@
+name: Report an outdated savings program
+description: Let us know if a savings link is broken, a phone number changed, or program details are out of date.
+title: "[Outdated savings]: "
+labels: ["catalog-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep Pugnare Health accurate! Please do not include personal medical or insurance details.
+  - type: input
+    id: medication
+    attributes:
+      label: Medication or device name
+      placeholder: e.g. Ozempic, Lantus, Dexcom G7
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: What needs updating?
+      options:
+        - Broken or outdated savings link
+        - Savings program terms or eligibility changed
+        - Phone number changed
+        - Program discontinued
+        - FDA label link outdated
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What changed, and what should it say instead?
+      placeholder: Describe the outdated information or broken link.
+    validations:
+      required: true
+  - type: input
+    id: new_url
+    attributes:
+      label: Updated official URL (optional)
+      placeholder: https://...

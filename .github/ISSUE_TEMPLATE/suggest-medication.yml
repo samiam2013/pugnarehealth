@@ -1,0 +1,48 @@
+name: Suggest a medication or device
+description: Request a diabetes or metabolic health medication/device to be added to Pugnare Health.
+title: "[Suggest medication]: "
+labels: ["catalog-addition"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an addition to Pugnare Health! Fill out whatever you know below—optional fields can be left blank.
+  - type: input
+    id: brand_name
+    attributes:
+      label: Brand name
+      placeholder: e.g. Mounjaro, Libre 3 Plus
+    validations:
+      required: true
+  - type: input
+    id: ingredient_name
+    attributes:
+      label: Active ingredient or device type (optional)
+      placeholder: e.g. Tirzepatide, Continuous Glucose Monitor
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - GLP-1
+        - SGLT-2
+        - DPP-4
+        - Insulin
+        - CGM
+        - Insulin Delivery System
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: savings_info
+    attributes:
+      label: Manufacturer savings program link(s) or phone number
+      description: Share official manufacturer copay card, patient assistance program, or free trial links if you have them.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional notes (optional)
+      placeholder: Any helpful eligibility details or context.
