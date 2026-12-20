@@ -8,7 +8,7 @@
     "savings": [
         {
             "type": "Copay Discount Card",
-            "description": "Pay as little as $60 a month with copay card if eligible",
+            "description": "Pay as little as $60 a month with the copay card if eligible",
             "phone": "1-855-632-8658",
             "link": "https://www.freestyle.abbott/content/dam/adc/freestyle/countries/us-en/documents/copay-savings-card.pdf",
             "eligibility": {

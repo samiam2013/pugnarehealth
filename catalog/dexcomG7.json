@@ -8,7 +8,7 @@
     "savings": [
         {
             "type": "Copay Discount Card",
-            "description": "Pay as little as $0 Copay for Dexcom G7 if eligible (or save on cash pay)",
+            "description": "Pay as little as $0 for Dexcom G7 if eligible (or save on cash pay)",
             "phone": "1-833-235-9634",
             "link": "https://www.dexcom.com/savings-center",
             "eligibility": {
@@ -37,13 +37,13 @@
                 "government_insurance": false,
                 "cash_pay": true,
                 "other_criteria": [
-                    "requires application",
-                    "resident of the United States",
-                    "type 1 Diabetes diagnosis by a US prescribing physician",
-                    "taking insulin daily to treat the diabetes diagnosis",
-                    "either does not have insurance or Dexcom is unaffordable with the current insurance plan",
-                    "has checked for Dexcom coverage at their local pharmacy and through a medical supplier and deemed it unaffordable",
-                    "meets the household income guidelines for the program: 400% of National Poverty Level (subject to change and as supplies last)",
+                    "Requires application",
+                    "Resident of the United States",
+                    "Type 1 diabetes diagnosis by a US prescribing physician",
+                    "Taking insulin daily to treat diabetes",
+                    "Uninsured, or Dexcom is unaffordable with current insurance",
+                    "Has checked Dexcom coverage at a local pharmacy and through a medical supplier and found it unaffordable",
+                    "Household income at or below 400% of the Federal Poverty Level (subject to change and while supplies last)",
                     "2 years of age or older"
                 ]
             }

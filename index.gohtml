@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pugnare Health - Savings Programs for Diabetes &amp; Metabolic Health Medications</title>
     <meta name="description"
-        content="Compare manufacturer savings cards, patient assistance programs, and discount options for GLP-1s, SGLT-2s, DPP-4s, insulins, insulin pumps, and CGMs. Many patients can reduce costs to $25/month or less.">
+        content="Compare manufacturer savings cards, patient assistance programs, and discount options for GLP-1s, SGLT-2s, DPP-4s, insulins, insulin pumps, and CGMs. Many patients can pay as little as $0–$35 a month.">
     <link rel="canonical" href="https://pugnarehealth.org/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="theme-color" content="#2563eb">
@@ -174,7 +174,7 @@
                         <svg width="16" height="16">
                             <use href="#info-icon" />
                         </svg>
-                        <span id="drug-count">{{len .Products}} medications with savings options</span>
+                        <span id="drug-count">{{len .Products}} medications and devices with savings options</span>
                     </div>
                     <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode"
                         title="Toggle dark mode">
@@ -197,7 +197,7 @@
                     <span class="hero-gradient">Metabolic Healthcare</span>
                 </h2>
                 <p class="hero-description">
-                    Find coupons and savings programs for GLP-1 to SGLT-2 medicines, CGMs etc.
+                    Find savings cards and assistance programs for GLP-1s, SGLT-2s, insulins, CGMs, and more.
                     <span class="hero-subtext">
                         Many patients can reduce costs to a fraction of private pay or even insured copay prices.
                     </span>
@@ -214,7 +214,7 @@
                     </div>
                     <h3 class="info-title">Patient Assistance Programs</h3>
                     <p class="info-description">
-                        Free or low-cost medications (typically $0-$80 per month) for eligible patients based on income.
+                        Free or low-cost medications (typically $0–$80 per month) for eligible patients based on income.
                     </p>
                 </div>
 
@@ -226,7 +226,7 @@
                     </div>
                     <h3 class="info-title">Savings Cards</h3>
                     <p class="info-description">
-                        Reduce out-of-pocket costs to as low as $10-$25 per month with commercial insurance.
+                        Reduce out-of-pocket costs to as little as $0–$35 per month with commercial insurance.
                     </p>
                 </div>
 
@@ -299,7 +299,7 @@
 
                 <div class="results-bar">
                     <p id="results-summary" class="results-summary" aria-live="polite">
-                        Showing all {{len .Products}} medications
+                        Showing all {{len .Products}} medications and devices
                     </p>
                     <button type="button" id="clear-filters-btn" class="clear-filters-btn" hidden>
                         Clear filters
@@ -407,7 +407,7 @@
                                         {{if .Link}}
                                         <a href="{{.Link}}" target="_blank" rel="noopener noreferrer"
                                             class="btn btn-primary {{$colorClass}}">
-                                            <span>Link to {{.Type}}</span>
+                                            <span>Visit program site</span>
                                             <svg width="16" height="16">
                                                 <use href="#external-link-icon" />
                                             </svg>
@@ -439,7 +439,7 @@
                                 {{end}}
                                 {{if .FDALabelNeedsUpdate}}
                                 <div class="fda-label-notice fda-label-update-notice">
-                                    <span aria-hidden="true">⚠️</span><span>FDA Label link outdated</span>
+                                    <span aria-hidden="true">⚠️</span><span>FDA label link may be outdated</span>
                                 </div>
                                 {{end}}
                                 {{if .FDALabelRecencyNotFound}}
@@ -690,7 +690,7 @@
             }
 
             function updateCounts(visibleCount, hasActiveFilter) {
-                var totalNoun = totalCount === 1 ? 'medication' : 'medications';
+                var totalNoun = totalCount === 1 ? 'medication or device' : 'medications and devices';
                 if (hasActiveFilter) {
                     var filteredText = 'Showing ' + visibleCount + ' of ' + totalCount + ' ' + totalNoun;
                     if (drugCountEl) drugCountEl.textContent = filteredText;

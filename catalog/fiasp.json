@@ -3,7 +3,7 @@
     "brand_name": "Fiasp",
     "medicine_type": "Insulin",
     "administration_route": "Subcutaneous Injection",
-    "dose_frequency": "Once Daily",
+    "dose_frequency": "Mealtime (Bolus) Dosing",
     "savings": [
         {
             "type": "Copay Discount Card",

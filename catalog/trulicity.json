@@ -27,11 +27,11 @@
                 "government_insurance": false,
                 "cash_pay": true,
                 "other_criteria": [
-                    "prescription necessary",
-                    "us residency",
-                    "income 300% Federal Poverty Level or below",
-                    "requires application",
-                    "more criteria details online https://www.lillycares.com/assets/pdf/lilly_cares_application.pdf"
+                    "Prescription required",
+                    "US resident",
+                    "Household income at or below 300% of the Federal Poverty Level",
+                    "Requires application",
+                    "See the Lilly Cares website for full criteria"
                 ]
             }
         }

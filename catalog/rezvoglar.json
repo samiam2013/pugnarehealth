@@ -7,7 +7,7 @@
     "savings": [
         {
             "type": "Copay Discount Card",
-            "description": "$35 per month Insulin Savings Card",
+            "description": "Pay no more than $35 a month with the Lilly Insulin Value Program",
             "link": "https://insulins.lilly.com/lilly-insulin-value-program",
             "eligibility": {
                 "private_insurance": true,
