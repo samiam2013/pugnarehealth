@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"html/template"
+	"io"
 	"net/url"
 	"os"
 	"regexp"
@@ -253,7 +254,30 @@ func getCatalog() (productList, error) {
 	return products, nil
 }
 
+var slugifyRe = regexp.MustCompile(`[^a-z0-9]+`)
+
+func slugify(s string) string {
+	slug := slugifyRe.ReplaceAllString(strings.ToLower(strings.TrimSpace(s)), "-")
+	return strings.Trim(slug, "-")
+}
+
 func renderIndex(products []product) error {
+	outputFile, err := os.Create(repoPath + "public/index.html")
+	if err != nil {
+		return errors.Join(errors.New("failed creating index.html"), err)
+	}
+	defer outputFile.Close()
+
+	if err = renderIndexToWriter(products, outputFile); err != nil {
+		return err
+	}
+
+	fmt.Println(outputFile.Name() + " rendered successfully.")
+
+	return nil
+}
+
+func renderIndexToWriter(products []product, w io.Writer) error {
 	// open the index.gohtml file, read its content
 	content, err := os.ReadFile(repoPath + "index.gohtml")
 	if err != nil {
@@ -263,12 +287,7 @@ func renderIndex(products []product) error {
 
 	funcMap := template.FuncMap{
 		"hasPrefix": strings.HasPrefix,
-		"truncate": func(s string, n int) string {
-			if len(s) <= n {
-				return s
-			}
-			return s[:n] + "..."
-		},
+		"slugify":   slugify,
 		"subtract": func(a, b int) int {
 			return a - b
 		},
@@ -285,17 +304,9 @@ func renderIndex(products []product) error {
 		Products: products,
 	}
 
-	outputFile, err := os.Create(repoPath + "public/index.html")
-	if err != nil {
-		return errors.Join(errors.New("failed creating index.html"), err)
-	}
-	defer outputFile.Close()
-
-	if err = t.Execute(outputFile, data); err != nil {
+	if err = t.Execute(w, data); err != nil {
 		return errors.Join(errors.New("failed executing template for index.html"), err)
 	}
-
-	fmt.Println(outputFile.Name() + " rendered successfully.")
 
 	return nil
 }

@@ -32,6 +32,22 @@
     --font-sans: 'Inter', sans-serif;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 body {
     font-family: var(--font-sans);
     background: linear-gradient(135deg, var(--color-slate-50) 0%, var(--color-blue-50) 50%, var(--color-slate-100) 100%);
@@ -293,13 +309,122 @@ body {
 /* Filter & Sort Toolbar */
 .filter-sort-toolbar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 1rem;
     margin-bottom: 2rem;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--color-slate-200);
+    border-radius: 1rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.06);
     animation: slide-up 0.8s ease-out 0.6s forwards;
     opacity: 0;
+}
+
+.toolbar-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.search-control {
+    position: relative;
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.search-icon {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-slate-400);
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.625rem 2.5rem 0.625rem 2.625rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-family: var(--font-sans);
+    border: 1px solid var(--color-slate-200);
+    background: white;
+    color: var(--color-slate-800);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.search-input::placeholder {
+    color: var(--color-slate-400);
+}
+
+.search-input:hover {
+    border-color: var(--color-slate-400);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--color-blue-500);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.search-clear {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: var(--color-slate-400);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.search-clear:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-700);
+}
+
+.search-clear:focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 1px;
+}
+
+.filter-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-group-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-slate-500);
+    min-width: 5.25rem;
+    flex-shrink: 0;
 }
 
 .filter-buttons {
@@ -309,13 +434,13 @@ body {
 }
 
 .filter-btn {
-    padding: 0.5rem 1rem;
+    padding: 0.4375rem 0.9375rem;
     border-radius: 9999px;
     font-size: 0.8125rem;
     font-weight: 600;
     font-family: var(--font-sans);
     border: 1px solid var(--color-slate-200);
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.9);
     color: var(--color-slate-600);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -327,11 +452,63 @@ body {
     border-color: var(--color-slate-400);
 }
 
+.filter-btn:focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 2px;
+}
+
 .filter-btn.active {
     background: linear-gradient(135deg, var(--color-blue-500), var(--color-blue-600));
     color: white;
     border-color: transparent;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.filter-btn-government.active {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.filter-btn-cash.active {
+    background: linear-gradient(135deg, var(--color-green-500), var(--color-green-600));
+}
+
+.results-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-slate-200);
+}
+
+.results-summary {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-slate-600);
+}
+
+.clear-filters-btn {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-slate-200);
+    background: transparent;
+    color: var(--color-blue-600);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-filters-btn:hover {
+    background: var(--color-blue-50);
+    border-color: var(--color-blue-200);
+}
+
+.clear-filters-btn:focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 2px;
 }
 
 .sort-control {
@@ -349,13 +526,13 @@ body {
 }
 
 .sort-select {
-    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    padding: 0.5625rem 2rem 0.5625rem 0.75rem;
     border-radius: 0.75rem;
     font-size: 0.8125rem;
     font-weight: 600;
     font-family: var(--font-sans);
     border: 1px solid var(--color-slate-200);
-    background: rgba(255, 255, 255, 0.8);
+    background: white;
     color: var(--color-slate-700);
     cursor: pointer;
     appearance: none;
@@ -374,11 +551,33 @@ body {
     outline-offset: 2px;
 }
 
+@media (max-width: 640px) {
+    .filter-sort-toolbar {
+        padding: 1rem;
+    }
+
+    .filter-group {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.375rem;
+    }
+
+    .sort-control {
+        width: 100%;
+    }
+
+    .sort-select {
+        flex: 1;
+    }
+}
+
 /* Drug Cards */
 .drug-cards {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    animation: slide-up 0.8s ease-out forwards;
+    opacity: 0;
 }
 
 .drug-card {
@@ -390,10 +589,14 @@ body {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     transition: all 0.3s ease;
-    animation: slide-up 0.8s ease-out forwards;
-    opacity: 0;
     display: flex;
     flex-direction: column;
+    scroll-margin-top: 6.5rem;
+}
+
+.drug-card:target {
+    border-color: var(--color-blue-500);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25), 0 20px 25px -5px rgba(0, 0, 0, 0.12);
 }
 
 .drug-card:hover {
@@ -446,7 +649,7 @@ body {
     padding: 0.75rem 0;
 }
 
-.savings-program + .savings-program {
+.savings-program:not([hidden]) ~ .savings-program:not([hidden]) {
     border-top: 1px solid var(--color-green-200);
 }
 
@@ -497,19 +700,18 @@ body {
     list-style: none;
     padding: 0;
     margin: 0;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--color-slate-600);
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
 .criteria-list li {
-    padding: 0.125rem 0;
+    padding: 0.1875rem 0;
     padding-left: 1rem;
     position: relative;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: default;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 
 .criteria-list li::before {
@@ -520,16 +722,23 @@ body {
 }
 
 .criteria-more {
-    margin-top: 0.25rem;
+    margin-top: 0.375rem;
 }
 
 .criteria-more summary {
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--color-blue-600);
     cursor: pointer;
-    padding: 0.125rem 0;
+    padding: 0.25rem 0.5rem;
+    margin-left: -0.5rem;
+    border-radius: 0.5rem;
     list-style: none;
     user-select: none;
+    transition: background-color 0.2s ease;
 }
 
 .criteria-more summary::-webkit-details-marker {
@@ -537,15 +746,26 @@ body {
 }
 
 .criteria-more summary:hover {
+    background: rgba(37, 99, 235, 0.08);
     text-decoration: underline;
 }
 
-.criteria-more[open] summary {
-    margin-bottom: 0.125rem;
+.criteria-more summary:focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 1px;
 }
 
-.criteria-more .criteria-list li {
-    white-space: normal;
+.criteria-chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.criteria-more[open] .criteria-chevron {
+    transform: rotate(180deg);
+}
+
+.criteria-more[open] summary {
+    margin-bottom: 0.25rem;
 }
 
 .savings-program-actions {
@@ -571,6 +791,67 @@ body {
     align-items: flex-start;
     gap: 1rem;
     margin-bottom: 1rem;
+}
+
+.drug-title-block {
+    flex: 1;
+    min-width: 0;
+}
+
+.copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.6875rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-slate-200);
+    background: transparent;
+    color: var(--color-slate-500);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.copy-link-btn:hover {
+    background: var(--color-slate-100);
+    color: var(--color-slate-700);
+    border-color: var(--color-slate-300);
+}
+
+.copy-link-btn:focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 2px;
+}
+
+.copy-link-btn .icon-check {
+    display: none;
+}
+
+.copy-link-btn.is-copied {
+    background: var(--color-green-50);
+    color: var(--color-green-700);
+    border-color: var(--color-green-200);
+}
+
+.copy-link-btn.is-copied .icon-link {
+    display: none;
+}
+
+.copy-link-btn.is-copied .icon-check {
+    display: inline-block;
+}
+
+@media (max-width: 480px) {
+    .copy-link-label {
+        display: none;
+    }
+
+    .copy-link-btn {
+        padding: 0.4375rem;
+    }
 }
 
 .drug-icon {
@@ -731,6 +1012,12 @@ body {
 
 .no-results-description {
     color: var(--color-slate-500);
+    margin-bottom: 1.25rem;
+}
+
+.no-results-reset {
+    display: inline-flex;
+    margin: 0 auto;
 }
 
 /* Important Information */
@@ -958,6 +1245,26 @@ body {
     border-color: var(--color-slate-200);
 }
 
+[data-theme="dark"] .filter-sort-toolbar {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: var(--color-slate-200);
+}
+
+[data-theme="dark"] .search-input {
+    background: rgba(15, 23, 42, 0.7);
+    border-color: var(--color-slate-200);
+    color: var(--color-slate-800);
+}
+
+[data-theme="dark"] .search-input:hover {
+    border-color: var(--color-slate-400);
+}
+
+[data-theme="dark"] .search-clear:hover {
+    background: rgba(51, 65, 85, 0.8);
+    color: var(--color-slate-800);
+}
+
 [data-theme="dark"] .filter-btn {
     background: rgba(30, 41, 59, 0.8);
     border-color: var(--color-slate-200);
@@ -973,6 +1280,45 @@ body {
     background: linear-gradient(135deg, var(--color-blue-500), var(--color-blue-600));
     color: white;
     border-color: transparent;
+}
+
+[data-theme="dark"] .filter-btn-government.active {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+[data-theme="dark"] .filter-btn-cash.active {
+    background: linear-gradient(135deg, var(--color-green-500), var(--color-green-600));
+}
+
+[data-theme="dark"] .results-bar {
+    border-top-color: var(--color-slate-200);
+}
+
+[data-theme="dark"] .clear-filters-btn {
+    color: #93c5fd;
+    border-color: var(--color-slate-200);
+}
+
+[data-theme="dark"] .clear-filters-btn:hover {
+    background: rgba(30, 58, 95, 0.5);
+    border-color: #3b82f6;
+}
+
+[data-theme="dark"] .copy-link-btn {
+    color: var(--color-slate-400);
+    border-color: var(--color-slate-200);
+}
+
+[data-theme="dark"] .copy-link-btn:hover {
+    background: rgba(51, 65, 85, 0.6);
+    color: var(--color-slate-700);
+    border-color: var(--color-slate-400);
+}
+
+[data-theme="dark"] .copy-link-btn.is-copied {
+    background: rgba(20, 83, 45, 0.45);
+    color: #86efac;
+    border-color: #166534;
 }
 
 [data-theme="dark"] .sort-select {
@@ -1105,7 +1451,11 @@ body {
     color: #93c5fd;
 }
 
-[data-theme="dark"] .savings-program + .savings-program {
+[data-theme="dark"] .criteria-more summary:hover {
+    background: rgba(59, 130, 246, 0.15);
+}
+
+[data-theme="dark"] .savings-program:not([hidden]) ~ .savings-program:not([hidden]) {
     border-top-color: #166534;
 }
 
@@ -1116,7 +1466,7 @@ html {
 
 html, body, .header, .info-card, .drug-card, .btn-secondary, .btn-tertiary,
 .important-info, .footer, .theme-toggle, .drug-detail, .drug-savings,
-.filter-btn, .sort-select {
+.filter-sort-toolbar, .search-input, .filter-btn, .sort-select, .copy-link-btn {
     transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
@@ -1134,6 +1484,7 @@ html, body, .header, .info-card, .drug-card, .btn-secondary, .btn-tertiary,
     .hero,
     .info-cards,
     .filter-sort-toolbar,
+    .drug-cards,
     .drug-card,
     .no-results {
         animation: none !important;
