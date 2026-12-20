@@ -54,13 +54,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	if !skipUpdateCheck {
-		if err := products.checkForLabelUpdates(); err != nil {
-			fmt.Println("Error checking for FDA label updates:", err)
-			os.Exit(1)
-		}
-	}
-
 	// validate the products
 	for _, p := range products {
 		if err = p.Validate(); err != nil {
@@ -69,6 +62,13 @@ func main() {
 		}
 
 		// TODO: check/generate css colors/classes from one source?
+	}
+
+	if !skipUpdateCheck {
+		if err := products.checkForLabelUpdates(); err != nil {
+			fmt.Println("Error checking for FDA label updates:", err)
+			os.Exit(1)
+		}
 	}
 
 	// sort the products by ListPosition
@@ -119,6 +119,10 @@ func validateFDALabelLink(p product) error {
 	if !strings.HasSuffix(strings.ToLower(u.Path), ".pdf") {
 		return fmt.Errorf("Failed: FDA label file link '%s' for product '%s' is not a link to a PDF file", p.FDALabelFile, p.BrandName)
 	}
+	// the label check finds the application's other labels by this number
+	if _, err := labelAppNumber(p.FDALabelFile); err != nil {
+		return fmt.Errorf("Failed: FDA label file link '%s' for product '%s': %w", p.FDALabelFile, p.BrandName, err)
+	}
 	// TODO send a HEAD request to make sure the link is reachable?
 	return nil
 }
@@ -165,6 +169,11 @@ func (p product) Validate() error {
 		if err := s.Validate(); err != nil {
 			return fmt.Errorf("Failed: Savings program '%s' for product '%s' is invalid: %v", s.Description, p.BrandName, err)
 		}
+	}
+
+	// products checked for label updates need an FDA label link to check against
+	if !p.SkipFDALabel && strings.TrimSpace(p.FDALabelFile) == "" {
+		return fmt.Errorf("Failed: product '%s' needs an fda_label_file, or set skip_fda_label", p.BrandName)
 	}
 
 	// if there is an fda label link, validate it

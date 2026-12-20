@@ -11,6 +11,7 @@
     --color-slate-50: #f8fafc;
     --color-slate-100: #f1f5f9;
     --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
     --color-slate-400: #94a3b8;
     --color-slate-500: #64748b;
     --color-slate-600: #475569;
@@ -18,6 +19,7 @@
     --color-slate-800: #1e293b;
     --color-blue-50: #eff6ff;
     --color-blue-100: #dbeafe;
+    --color-blue-200: #bfdbfe;
     --color-blue-500: #3b82f6;
     --color-blue-600: #2563eb;
     --color-green-50: #f0fdf4;
@@ -496,7 +498,7 @@ body {
     padding: 0;
     margin: 0;
     font-size: 0.75rem;
-    color: var(--color-gray-600);
+    color: var(--color-slate-600);
     line-height: 1.6;
 }
 
@@ -514,7 +516,7 @@ body {
     content: "\2022";
     position: absolute;
     left: 0.25rem;
-    color: var(--color-gray-400);
+    color: var(--color-slate-400);
 }
 
 .criteria-more {
@@ -832,22 +834,22 @@ body {
 .gradient-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); }
 .gradient-purple { background: linear-gradient(135deg, #a855f7, #9333ea); }
 .gradient-pink { background: linear-gradient(135deg, #ec4899, #db2777); }
-.gradient-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); }
-.gradient-emerald { background: linear-gradient(135deg, #10b981, #059669); }
-.gradient-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
-.gradient-amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
-.gradient-cyan { background: linear-gradient(135deg, #06b6d4, #0891b2); }
-.gradient-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+.gradient-teal { color: #0f172a; background: linear-gradient(135deg, #14b8a6, #0d9488); }
+.gradient-emerald { color: #0f172a; background: linear-gradient(135deg, #10b981, #059669); }
+.gradient-orange { color: #0f172a; background: linear-gradient(135deg, #f97316, #ea580c); }
+.gradient-amber { color: #0f172a; background: linear-gradient(135deg, #f59e0b, #d97706); }
+.gradient-cyan { color: #0f172a; background: linear-gradient(135deg, #06b6d4, #0891b2); }
+.gradient-sky { color: #0f172a; background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
 
 /* Additional Gradient Color Options */
 .gradient-red      { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-.gradient-yellow   { background: linear-gradient(135deg, #fde68a, #f59e0b); }
-.gradient-lime     { background: linear-gradient(135deg, #a3e635, #65a30d); }
+.gradient-yellow   { color: #0f172a; background: linear-gradient(135deg, #fde68a, #f59e0b); }
+.gradient-lime     { color: #0f172a; background: linear-gradient(135deg, #a3e635, #65a30d); }
 .gradient-fuchsia  { background: linear-gradient(135deg, #d946ef, #a21caf); }
-.gradient-gray     { background: linear-gradient(135deg, #e5e7eb, #6b7280); }
-.gradient-stone    { background: linear-gradient(135deg, #d6d3d1, #78716c); }
+.gradient-gray     { color: #0f172a; background: linear-gradient(135deg, #e5e7eb, #9ca3af); }
+.gradient-stone    { color: #0f172a; background: linear-gradient(135deg, #d6d3d1, #a8a29e); }
 .gradient-violet   { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
-.gradient-green    { background: linear-gradient(135deg, #22c55e, #15803d); }
+.gradient-green    { color: #0f172a; background: linear-gradient(135deg, #22c55e, #16a34a); }
 .gradient-rose     { background: linear-gradient(135deg, #f43f5e, #be123c); }
 
 /* Dark Mode Toggle */
@@ -902,11 +904,28 @@ body {
     border-color: var(--color-slate-300);
 }
 
+/* Non-interactive FDA label status notices (styled like .btn-tertiary, but not clickable) */
+.fda-label-notice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px dashed var(--color-slate-300);
+    color: var(--color-slate-600);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: default;
+}
+
 /* Dark Mode Styles */
 [data-theme="dark"] {
     --color-slate-50: #0f172a;
     --color-slate-100: #1e293b;
     --color-slate-200: #334155;
+    --color-slate-300: #475569;
     --color-slate-400: #94a3b8;
     --color-slate-500: #94a3b8;
     --color-slate-600: #cbd5e1;
@@ -1099,4 +1118,31 @@ html, body, .header, .info-card, .drug-card, .btn-secondary, .btn-tertiary,
 .important-info, .footer, .theme-toggle, .drug-detail, .drug-savings,
 .filter-btn, .sort-select {
     transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Respect users who prefer reduced motion: show content immediately, no movement */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .hero,
+    .info-cards,
+    .filter-sort-toolbar,
+    .drug-card,
+    .no-results {
+        animation: none !important;
+        opacity: 1 !important;
+    }
+
+    .drug-card:hover,
+    .btn-primary:hover,
+    .btn-primary:hover svg {
+        transform: none !important;
+    }
 }
