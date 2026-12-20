@@ -109,6 +109,29 @@
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </symbol>
+        <symbol id="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+        </symbol>
+        <symbol id="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+        </symbol>
+        <symbol id="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </symbol>
+        <symbol id="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+        </symbol>
+        <symbol id="chevron-down-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+        </symbol>
     </svg>
     <!-- Animated background pattern -->
     <div class="background-pattern"></div>
@@ -202,27 +225,77 @@
                 </div>
             </section>
 
-            <!-- Filter & Sort Toolbar -->
-            <div class="filter-sort-toolbar">
-                <div class="filter-buttons" id="filter-buttons">
-                    <!-- Populated by JS from data-medicine-type attributes -->
+            <!-- Search, Filter & Sort Toolbar -->
+            <section class="filter-sort-toolbar" aria-label="Search and filter medications">
+                <div class="toolbar-top-row">
+                    <div class="search-control">
+                        <label for="search-input" class="sr-only">Search medications by brand name or active
+                            ingredient</label>
+                        <svg class="search-icon" width="18" height="18" aria-hidden="true">
+                            <use href="#search-icon" />
+                        </svg>
+                        <input type="search" id="search-input" class="search-input"
+                            placeholder="Search by brand or ingredient (e.g. Ozempic, semaglutide, lispro)..."
+                            autocomplete="off" spellcheck="false">
+                        <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
+                            <svg width="16" height="16" aria-hidden="true">
+                                <use href="#close-icon" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="sort-control">
+                        <label for="sort-select" class="sort-label">Sort by:</label>
+                        <select id="sort-select" class="sort-select">
+                            <option value="default">Default Order</option>
+                            <option value="name-asc">Name (A-Z)</option>
+                            <option value="name-desc">Name (Z-A)</option>
+                            <option value="type-asc">Medicine Type (A-Z)</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="sort-control">
-                    <label for="sort-select" class="sort-label">Sort by:</label>
-                    <select id="sort-select" class="sort-select">
-                        <option value="default">Default Order</option>
-                        <option value="name-asc">Name (A-Z)</option>
-                        <option value="name-desc">Name (Z-A)</option>
-                        <option value="type-asc">Medicine Type (A-Z)</option>
-                    </select>
+
+                <div class="filter-rows">
+                    <div class="filter-group">
+                        <span class="filter-group-label" id="eligibility-filter-label">Coverage:</span>
+                        <div class="filter-buttons" id="eligibility-filters" role="group"
+                            aria-labelledby="eligibility-filter-label">
+                            <button type="button" class="filter-btn active" data-eligibility=""
+                                aria-pressed="true">All</button>
+                            <button type="button" class="filter-btn filter-btn-private" data-eligibility="private"
+                                aria-pressed="false">Private Insurance</button>
+                            <button type="button" class="filter-btn filter-btn-government" data-eligibility="government"
+                                aria-pressed="false">Gov. Insurance (Medicare/Medicaid)</button>
+                            <button type="button" class="filter-btn filter-btn-cash" data-eligibility="cash"
+                                aria-pressed="false">Cash Pay</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <span class="filter-group-label" id="type-filter-label">Category:</span>
+                        <div class="filter-buttons" id="filter-buttons" role="group"
+                            aria-labelledby="type-filter-label">
+                            <!-- Populated by JS from data-medicine-type attributes -->
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <div class="results-bar">
+                    <p id="results-summary" class="results-summary" aria-live="polite">
+                        Showing all {{len .Products}} medications
+                    </p>
+                    <button type="button" id="clear-filters-btn" class="clear-filters-btn" hidden>
+                        Clear filters
+                    </button>
+                </div>
+            </section>
 
             <!-- Drug Cards Container -->
             <section id="drug-cards-container" class="drug-cards">
 
                 {{range .Products}}
-                <div class="drug-card" data-medicine-type="{{.MedicineType}}" data-brand-name="{{.BrandName}}">
+                {{$slug := slugify .BrandName}}
+                <div class="drug-card" id="{{$slug}}" data-medicine-type="{{.MedicineType}}"
+                    data-brand-name="{{.BrandName}}" data-ingredient-name="{{.IngredientName}}">
                     <div class="drug-card-accent {{.ColorClass}}"></div>
                     <div class="drug-card-content">
                         <div class="drug-card-inner">
@@ -239,10 +312,21 @@
                                             {{end}}
                                         </svg>
                                     </div>
-                                    <div>
+                                    <div class="drug-title-block">
                                         <h3 class="drug-name">{{.BrandName}}</h3>
                                         <p class="drug-subtitle">{{.IngredientName}} • {{.MedicineType}}</p>
                                     </div>
+                                    <button type="button" class="copy-link-btn" data-slug="{{$slug}}"
+                                        aria-label="Copy direct link to {{.BrandName}}"
+                                        title="Copy direct link to {{.BrandName}}">
+                                        <svg class="icon-link" width="15" height="15" aria-hidden="true">
+                                            <use href="#link-icon" />
+                                        </svg>
+                                        <svg class="icon-check" width="15" height="15" aria-hidden="true">
+                                            <use href="#check-icon" />
+                                        </svg>
+                                        <span class="copy-link-label">Copy link</span>
+                                    </button>
                                 </div>
 
                                 <div class="drug-details">
@@ -260,7 +344,9 @@
                             <div class="drug-savings">
                                 {{$colorClass := .ColorClass}}
                                 {{range .Savings}}
-                                <div class="savings-program">
+                                <div class="savings-program" data-private="{{.Eligibility.PrivateInsurance}}"
+                                    data-government="{{.Eligibility.GovernmentInsurance}}"
+                                    data-cash="{{.Eligibility.CashPay}}">
                                     <p class="drug-savings-label">{{.Type}}</p>
                                     <p class="savings-program-description">{{.Description}}</p>
                                     {{if or .Eligibility.PrivateInsurance .Eligibility.GovernmentInsurance
@@ -278,12 +364,17 @@
                                     <div class="eligibility-criteria">
                                         <ul class="criteria-list">
                                             {{range $i, $c := .Eligibility.OtherCriteria}}
-                                            {{if lt $i 3}}<li title="{{$c}}">{{truncate $c 60}}</li>{{end}}
+                                            {{if lt $i 3}}<li>{{$c}}</li>{{end}}
                                             {{end}}
                                         </ul>
                                         {{if gt (len .Eligibility.OtherCriteria) 3}}
                                         <details class="criteria-more">
-                                            <summary>+{{subtract (len .Eligibility.OtherCriteria) 3}} more criteria
+                                            <summary>
+                                                <svg class="criteria-chevron" width="14" height="14" aria-hidden="true">
+                                                    <use href="#chevron-down-icon" />
+                                                </svg>
+                                                <span>+{{subtract (len .Eligibility.OtherCriteria) 3}} more
+                                                    criteria</span>
                                             </summary>
                                             <ul class="criteria-list">
                                                 {{range $i, $c := .Eligibility.OtherCriteria}}
@@ -347,7 +438,7 @@
             </section>
 
             <!-- No Results Message -->
-            <div id="no-results" class="no-results" style="display: none;">
+            <div id="no-results" class="no-results" hidden>
                 <div class="no-results-icon">
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -356,7 +447,10 @@
                     </svg>
                 </div>
                 <h3 class="no-results-title">No medications found</h3>
-                <p class="no-results-description">Try adjusting your search terms</p>
+                <p class="no-results-description">Try adjusting your search terms or clearing active filters.</p>
+                <button type="button" id="no-results-reset" class="btn btn-secondary no-results-reset">
+                    Reset all filters
+                </button>
             </div>
 
             <!-- Important Information -->
@@ -431,89 +525,321 @@
     <script>
         (function () {
             var container = document.getElementById('drug-cards-container');
-            var cards = Array.from(container.querySelectorAll('.drug-card'));
+            var cardEls = Array.from(container.querySelectorAll('.drug-card'));
             var filterContainer = document.getElementById('filter-buttons');
+            var eligibilityContainer = document.getElementById('eligibility-filters');
+            var searchInput = document.getElementById('search-input');
+            var searchClear = document.getElementById('search-clear');
             var sortSelect = document.getElementById('sort-select');
+            var drugCountEl = document.getElementById('drug-count');
+            var resultsSummaryEl = document.getElementById('results-summary');
+            var clearFiltersBtn = document.getElementById('clear-filters-btn');
             var noResults = document.getElementById('no-results');
+            var noResultsReset = document.getElementById('no-results-reset');
 
-            // Store original order
-            cards.forEach(function (card, i) { card.dataset.originalIndex = i; });
+            var totalCount = cardEls.length;
+            var validEligibilities = ['private', 'government', 'cash'];
+            var validSorts = Array.from(sortSelect.options).map(function (o) { return o.value; });
+
+            // Pre-index card metadata and nested savings programs
+            var items = cardEls.map(function (card, i) {
+                var brand = card.dataset.brandName || '';
+                var ingredient = card.dataset.ingredientName || '';
+                var type = card.dataset.medicineType || '';
+                var programs = Array.from(card.querySelectorAll('.savings-program')).map(function (el) {
+                    return {
+                        el: el,
+                        private: el.dataset.private === 'true',
+                        government: el.dataset.government === 'true',
+                        cash: el.dataset.cash === 'true'
+                    };
+                });
+                return {
+                    card: card,
+                    originalIndex: i,
+                    brand: brand,
+                    ingredient: ingredient,
+                    type: type,
+                    searchText: (brand + ' ' + ingredient + ' ' + type).toLowerCase(),
+                    programs: programs
+                };
+            });
 
             // Collect unique medicine types
             var types = [];
-            cards.forEach(function (card) {
-                var t = card.dataset.medicineType;
-                if (t && types.indexOf(t) === -1) types.push(t);
+            items.forEach(function (item) {
+                if (item.type && types.indexOf(item.type) === -1) types.push(item.type);
             });
             types.sort();
 
-            // Build filter buttons
-            var allBtn = document.createElement('button');
-            allBtn.className = 'filter-btn active';
-            allBtn.textContent = 'All';
-            allBtn.dataset.type = '';
-            filterContainer.appendChild(allBtn);
-
-            types.forEach(function (t) {
+            // Build category filter buttons
+            function createFilterBtn(label, value, isActive) {
                 var btn = document.createElement('button');
-                btn.className = 'filter-btn';
-                btn.textContent = t;
-                btn.dataset.type = t;
-                filterContainer.appendChild(btn);
+                btn.type = 'button';
+                btn.className = 'filter-btn' + (isActive ? ' active' : '');
+                btn.textContent = label;
+                btn.dataset.type = value;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                return btn;
+            }
+
+            filterContainer.appendChild(createFilterBtn('All', '', true));
+            types.forEach(function (t) {
+                filterContainer.appendChild(createFilterBtn(t, t, false));
             });
 
-            var activeFilter = '';
+            var activeType = '';
+            var activeEligibility = '';
+            var searchQuery = '';
+            var currentSort = 'default';
+            var lastAppliedSort = 'default';
 
+            function setButtonGroupState(groupEl, attrName, activeValue) {
+                groupEl.querySelectorAll('.filter-btn').forEach(function (btn) {
+                    var isMatch = (btn.dataset[attrName] || '') === activeValue;
+                    btn.classList.toggle('active', isMatch);
+                    btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+                });
+            }
+
+            function syncUrlFromState() {
+                var params = new URLSearchParams();
+                var trimmed = searchQuery.trim();
+                if (trimmed) params.set('q', trimmed);
+                if (activeType) params.set('type', activeType);
+                if (activeEligibility) params.set('eligibility', activeEligibility);
+                if (currentSort && currentSort !== 'default') params.set('sort', currentSort);
+
+                var qs = params.toString();
+                var nextUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+                try {
+                    window.history.replaceState(null, '', nextUrl);
+                } catch (e) {
+                    // Ignore SecurityError when viewing locally over file://
+                }
+            }
+
+            function loadStateFromUrl() {
+                var params = new URLSearchParams(window.location.search);
+
+                var q = params.get('q');
+                if (q) {
+                    searchQuery = q;
+                    searchInput.value = q;
+                }
+
+                var typeParam = params.get('type');
+                if (typeParam) {
+                    var matchedType = types.find(function (t) {
+                        return t.toLowerCase() === typeParam.toLowerCase();
+                    });
+                    if (matchedType) {
+                        activeType = matchedType;
+                        setButtonGroupState(filterContainer, 'type', activeType);
+                    }
+                }
+
+                var eligParam = (params.get('eligibility') || '').toLowerCase();
+                if (validEligibilities.indexOf(eligParam) !== -1) {
+                    activeEligibility = eligParam;
+                    setButtonGroupState(eligibilityContainer, 'eligibility', activeEligibility);
+                }
+
+                var sortParam = params.get('sort');
+                if (sortParam && validSorts.indexOf(sortParam) !== -1) {
+                    currentSort = sortParam;
+                    sortSelect.value = sortParam;
+                }
+            }
+
+            function updateCounts(visibleCount, hasActiveFilter) {
+                var totalNoun = totalCount === 1 ? 'medication' : 'medications';
+                if (hasActiveFilter) {
+                    var filteredText = 'Showing ' + visibleCount + ' of ' + totalCount + ' ' + totalNoun;
+                    if (drugCountEl) drugCountEl.textContent = filteredText;
+                    if (resultsSummaryEl) resultsSummaryEl.textContent = filteredText;
+                } else {
+                    if (drugCountEl) drugCountEl.textContent = totalCount + ' ' + totalNoun + ' with savings options';
+                    if (resultsSummaryEl) resultsSummaryEl.textContent = 'Showing all ' + totalCount + ' ' + totalNoun;
+                }
+                if (clearFiltersBtn) clearFiltersBtn.hidden = !hasActiveFilter;
+            }
+
+            function applySortIfNeeded() {
+                if (currentSort === lastAppliedSort) return;
+                lastAppliedSort = currentSort;
+
+                var ordered = items.slice();
+                if (currentSort === 'name-asc') {
+                    ordered.sort(function (a, b) { return a.brand.localeCompare(b.brand); });
+                } else if (currentSort === 'name-desc') {
+                    ordered.sort(function (a, b) { return b.brand.localeCompare(a.brand); });
+                } else if (currentSort === 'type-asc') {
+                    ordered.sort(function (a, b) {
+                        var cmp = a.type.localeCompare(b.type);
+                        return cmp !== 0 ? cmp : a.brand.localeCompare(b.brand);
+                    });
+                } else {
+                    ordered.sort(function (a, b) { return a.originalIndex - b.originalIndex; });
+                }
+
+                var frag = document.createDocumentFragment();
+                ordered.forEach(function (item) { frag.appendChild(item.card); });
+                container.appendChild(frag);
+            }
+
+            function applyFilterAndSort(skipUrlSync) {
+                var trimmedQuery = searchQuery.trim().toLowerCase();
+                var tokens = trimmedQuery ? trimmedQuery.split(/\s+/) : [];
+                var visibleCount = 0;
+
+                searchClear.hidden = searchQuery.length === 0;
+
+                items.forEach(function (item) {
+                    var matchesType = !activeType || item.type === activeType;
+                    var matchesSearch = tokens.length === 0 || tokens.every(function (tok) {
+                        return item.searchText.indexOf(tok) !== -1;
+                    });
+
+                    var matchesEligibility = true;
+                    if (activeEligibility) {
+                        var anyProgramMatches = false;
+                        item.programs.forEach(function (prog) {
+                            var progMatch = Boolean(prog[activeEligibility]);
+                            prog.el.hidden = !progMatch;
+                            if (progMatch) anyProgramMatches = true;
+                        });
+                        matchesEligibility = anyProgramMatches;
+                    } else {
+                        item.programs.forEach(function (prog) {
+                            prog.el.hidden = false;
+                        });
+                    }
+
+                    var isVisible = matchesType && matchesSearch && matchesEligibility;
+                    item.card.hidden = !isVisible;
+                    if (isVisible) visibleCount++;
+                });
+
+                applySortIfNeeded();
+
+                var hasActiveFilter = Boolean(trimmedQuery || activeType || activeEligibility);
+                updateCounts(visibleCount, hasActiveFilter);
+                noResults.hidden = visibleCount > 0;
+
+                if (!skipUrlSync) syncUrlFromState();
+            }
+
+            function resetAllFilters() {
+                searchQuery = '';
+                searchInput.value = '';
+                activeType = '';
+                activeEligibility = '';
+                setButtonGroupState(filterContainer, 'type', '');
+                setButtonGroupState(eligibilityContainer, 'eligibility', '');
+                applyFilterAndSort(false);
+                searchInput.focus();
+            }
+
+            // Event listeners
             filterContainer.addEventListener('click', function (e) {
                 var btn = e.target.closest('.filter-btn');
                 if (!btn) return;
-                filterContainer.querySelectorAll('.filter-btn').forEach(function (b) {
-                    b.classList.remove('active');
-                });
-                btn.classList.add('active');
-                activeFilter = btn.dataset.type;
-                applyFilterAndSort();
+                var clicked = btn.dataset.type || '';
+                activeType = clicked === activeType ? '' : clicked;
+                setButtonGroupState(filterContainer, 'type', activeType);
+                applyFilterAndSort(false);
+            });
+
+            eligibilityContainer.addEventListener('click', function (e) {
+                var btn = e.target.closest('.filter-btn');
+                if (!btn) return;
+                var clicked = btn.dataset.eligibility || '';
+                activeEligibility = clicked === activeEligibility ? '' : clicked;
+                setButtonGroupState(eligibilityContainer, 'eligibility', activeEligibility);
+                applyFilterAndSort(false);
+            });
+
+            searchInput.addEventListener('input', function () {
+                searchQuery = searchInput.value;
+                applyFilterAndSort(false);
+            });
+
+            searchInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && searchInput.value) {
+                    e.preventDefault();
+                    searchQuery = '';
+                    searchInput.value = '';
+                    applyFilterAndSort(false);
+                }
+            });
+
+            searchClear.addEventListener('click', function () {
+                searchQuery = '';
+                searchInput.value = '';
+                applyFilterAndSort(false);
+                searchInput.focus();
             });
 
             sortSelect.addEventListener('change', function () {
-                applyFilterAndSort();
+                currentSort = sortSelect.value;
+                applyFilterAndSort(false);
             });
 
-            function applyFilterAndSort() {
-                // Filter
-                var visible = [];
-                cards.forEach(function (card) {
-                    if (!activeFilter || card.dataset.medicineType === activeFilter) {
-                        card.style.display = '';
-                        visible.push(card);
-                    } else {
-                        card.style.display = 'none';
+            clearFiltersBtn.addEventListener('click', resetAllFilters);
+            noResultsReset.addEventListener('click', resetAllFilters);
+
+            // Copy direct card link
+            function copyText(text) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise(function (resolve, reject) {
+                    try {
+                        var ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        resolve();
+                    } catch (err) {
+                        reject(err);
                     }
                 });
-
-                noResults.style.display = visible.length === 0 ? '' : 'none';
-
-                // Sort visible cards
-                var sortVal = sortSelect.value;
-                if (sortVal === 'name-asc') {
-                    visible.sort(function (a, b) { return a.dataset.brandName.localeCompare(b.dataset.brandName); });
-                } else if (sortVal === 'name-desc') {
-                    visible.sort(function (a, b) { return b.dataset.brandName.localeCompare(a.dataset.brandName); });
-                } else if (sortVal === 'type-asc') {
-                    visible.sort(function (a, b) {
-                        var cmp = a.dataset.medicineType.localeCompare(b.dataset.medicineType);
-                        return cmp !== 0 ? cmp : a.dataset.brandName.localeCompare(b.dataset.brandName);
-                    });
-                } else {
-                    visible.sort(function (a, b) { return a.dataset.originalIndex - b.dataset.originalIndex; });
-                }
-
-                // Re-append in sorted order (hidden cards stay at end)
-                visible.forEach(function (card) { container.appendChild(card); });
-                cards.forEach(function (card) {
-                    if (card.style.display === 'none') container.appendChild(card);
-                });
             }
+
+            container.addEventListener('click', function (e) {
+                var btn = e.target.closest('.copy-link-btn');
+                if (!btn) return;
+                var slug = btn.dataset.slug;
+                if (!slug) return;
+
+                var baseUrl = (window.location.origin && window.location.origin !== 'null')
+                    ? (window.location.origin + window.location.pathname)
+                    : window.location.href.split('#')[0].split('?')[0];
+                var shareUrl = baseUrl + '#' + slug;
+
+                copyText(shareUrl).then(function () {
+                    var labelEl = btn.querySelector('.copy-link-label');
+                    btn.classList.add('is-copied');
+                    if (labelEl) labelEl.textContent = 'Copied!';
+                    clearTimeout(btn._copyTimer);
+                    btn._copyTimer = setTimeout(function () {
+                        btn.classList.remove('is-copied');
+                        if (labelEl) labelEl.textContent = 'Copy link';
+                    }, 2000);
+                }).catch(function () {
+                    window.location.hash = '#' + slug;
+                });
+            });
+
+            // Initialize from URL params on load
+            loadStateFromUrl();
+            applyFilterAndSort(true);
         })();
     </script>
 </body>
