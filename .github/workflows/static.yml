@@ -10,10 +10,12 @@ on:
       - cron: '0 0 * * *'   # Runs every day at midnight UTC
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# and managing the automated FDA label tracking issue
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -36,7 +38,10 @@ jobs:
         with:
           go-version: 'stable'
       - name: Run main.go
-        run: go run .
+        run: >-
+          go run .
+          -label-report "${{ runner.temp }}/fda-label-report.json"
+          -label-report-md "${{ runner.temp }}/fda-label-report.md"
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact
@@ -47,3 +52,54 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Update FDA label tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_JSON: ${{ runner.temp }}/fda-label-report.json
+          REPORT_MD: ${{ runner.temp }}/fda-label-report.md
+          ISSUE_LABEL: fda-label-update
+          ISSUE_TITLE: "FDA label updates needed"
+        run: |
+          set -euo pipefail
+
+          HAS_ISSUES=$(jq -r '.has_issues' "$REPORT_JSON")
+          CHECKED_AT=$(jq -r '.checked_at' "$REPORT_JSON")
+
+          EXISTING_ISSUE=$(gh issue list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state open \
+            --label "$ISSUE_LABEL" \
+            --json number \
+            --jq '.[0].number // empty')
+
+          if [ "$HAS_ISSUES" = "true" ]; then
+            gh label create "$ISSUE_LABEL" \
+              --repo "$GITHUB_REPOSITORY" \
+              --color "d93f0b" \
+              --description "Automated alert for outdated or uncheckable FDA labels" \
+              --force
+
+            if [ -n "$EXISTING_ISSUE" ]; then
+              echo "Updating existing FDA label tracking issue #$EXISTING_ISSUE"
+              gh issue edit "$EXISTING_ISSUE" \
+                --repo "$GITHUB_REPOSITORY" \
+                --title "$ISSUE_TITLE" \
+                --body-file "$REPORT_MD"
+            else
+              echo "Opening new FDA label tracking issue"
+              gh issue create \
+                --repo "$GITHUB_REPOSITORY" \
+                --title "$ISSUE_TITLE" \
+                --label "$ISSUE_LABEL" \
+                --body-file "$REPORT_MD"
+            fi
+          else
+            if [ -n "$EXISTING_ISSUE" ]; then
+              echo "All FDA labels are up to date; closing issue #$EXISTING_ISSUE"
+              gh issue close "$EXISTING_ISSUE" \
+                --repo "$GITHUB_REPOSITORY" \
+                --comment "All FDA labels are up to date as of ${CHECKED_AT}. Closing automatically."
+            else
+              echo "All FDA labels are up to date; no tracking issue needed."
+            fi
+          fi

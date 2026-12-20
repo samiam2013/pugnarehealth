@@ -495,10 +495,29 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p class="footer-text">
-                This tool provides information about manufacturer savings programs. Always consult with your healthcare
-                provider about medication options and affordability.
-            </p>
+            <div class="footer-content">
+                <p class="footer-text">
+                    This tool provides information about manufacturer savings programs. Always consult with your healthcare
+                    provider about medication options and affordability.
+                </p>
+                <div class="footer-meta">
+                    <span class="footer-freshness" id="fda-last-checked">
+                        {{- if .FDAChecked -}}
+                        FDA labels last checked <time datetime="{{.CheckedDateISO}}">{{.CheckedDateDisplay}}</time>
+                        {{- else -}}
+                        Last built <time datetime="{{.CheckedDateISO}}">{{.CheckedDateDisplay}}</time>
+                        {{- end -}}
+                    </span>
+                    <span class="footer-separator" aria-hidden="true">•</span>
+                    <a href="https://github.com/samiam2013/pugnarehealth/issues/new/choose" target="_blank"
+                        rel="noopener noreferrer" class="footer-link">
+                        <span>Report an outdated savings program or suggest a medication</span>
+                        <svg width="14" height="14" aria-hidden="true">
+                            <use href="#external-link-icon" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
         </footer>
     </div>
 

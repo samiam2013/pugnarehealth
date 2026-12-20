@@ -21,7 +21,7 @@
             "type": "Patient Assistance Program",
             "description": "Novocare: assistance for eligible medicare or cash-pay patients",
             "phone": "1-800-727-6500",
-            "link": "https://www.novocare.com/diabetes/patient-assistance-program.html",
+            "link": "https://www.novocare.com/diabetes/help-with-costs/pap.html",
             "eligibility": {
                 "private_insurance": false,
                 "government_insurance": true,

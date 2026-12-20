@@ -141,6 +141,7 @@ func (list productList) checkForLabelUpdates() error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", p.BrandName, err)
 		}
+		list[i].FDAApplicationNum = appNumber
 		docs, ok := cache[appNumber]
 		if !ok {
 			if err := l.Wait(context.Background()); err != nil {
@@ -184,9 +185,13 @@ func (list productList) checkForLabelUpdates() error {
 		}
 
 		if newest.Posted.After(since) {
+			newestURL := strings.Replace(newest.URL, "http://", "https://", 1)
+			newestDate := newest.Posted.Format("2006-01-02")
 			fmt.Printf("%s: OUTDATED. FDA posted a newer label on %s:\n    %s\n",
-				p.BrandName, newest.Posted.Format("2006-01-02"), strings.Replace(newest.URL, "http://", "https://", 1))
+				p.BrandName, newestDate, newestURL)
 			list[i].FDALabelNeedsUpdate = true
+			list[i].LatestFDALabelDate = newestDate
+			list[i].LatestFDALabelFile = newestURL
 			continue
 		}
 		fmt.Printf("%s: up to date.\n", p.BrandName)

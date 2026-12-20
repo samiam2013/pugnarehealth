@@ -43,9 +43,39 @@ var savingsTypeEnum = NewEnum([]string{
 	"Free Trial Offer",
 })
 
+// colorClassEnum must stay in sync with the .gradient-* utility classes in public/styles.css
+// (verified by TestColorClassEnumMatchesCSS).
+var colorClassEnum = NewEnum([]string{
+	"gradient-blue",
+	"gradient-indigo",
+	"gradient-purple",
+	"gradient-pink",
+	"gradient-teal",
+	"gradient-emerald",
+	"gradient-orange",
+	"gradient-amber",
+	"gradient-cyan",
+	"gradient-sky",
+	"gradient-red",
+	"gradient-yellow",
+	"gradient-lime",
+	"gradient-fuchsia",
+	"gradient-gray",
+	"gradient-stone",
+	"gradient-violet",
+	"gradient-green",
+	"gradient-rose",
+})
+
 func main() {
 	var skipUpdateCheck bool
+	var checkLinks bool
+	var labelReportPath string
+	var labelReportMDPath string
 	flag.BoolVar(&skipUpdateCheck, "skip-update-check", false, "Render normally but don't check FDA api for label updates")
+	flag.BoolVar(&checkLinks, "check-links", false, "Verify savings URLs and FDA label PDF URLs are reachable via HTTP HEAD/GET")
+	flag.StringVar(&labelReportPath, "label-report", "", "Write FDA label check report JSON to this path")
+	flag.StringVar(&labelReportMDPath, "label-report-md", "", "Write FDA label check issue body Markdown to this path")
 	flag.Parse()
 
 	fmt.Println("starting render...")
@@ -61,14 +91,36 @@ func main() {
 			fmt.Printf("Validation error for product %s: %v\n", p.BrandName, err)
 			os.Exit(1)
 		}
-
-		// TODO: check/generate css colors/classes from one source?
 	}
+
+	if checkLinks {
+		if err := checkCatalogLinks(products); err != nil {
+			fmt.Println("Error checking catalog links:", err)
+			os.Exit(1)
+		}
+	}
+
+	now := time.Now().UTC()
 
 	if !skipUpdateCheck {
 		if err := products.checkForLabelUpdates(); err != nil {
 			fmt.Println("Error checking for FDA label updates:", err)
 			os.Exit(1)
+		}
+		if labelReportPath != "" || labelReportMDPath != "" {
+			report := buildLabelReport(products, now)
+			if labelReportPath != "" {
+				if err := writeLabelReportJSON(labelReportPath, report); err != nil {
+					fmt.Println("Error writing label report JSON:", err)
+					os.Exit(1)
+				}
+			}
+			if labelReportMDPath != "" {
+				if err := writeLabelReportMarkdown(labelReportMDPath, report); err != nil {
+					fmt.Println("Error writing label report markdown:", err)
+					os.Exit(1)
+				}
+			}
 		}
 	}
 
@@ -91,7 +143,11 @@ func main() {
 	sortedProducts = append(sortedProducts, unsortedProducts...)
 	products = sortedProducts
 
-	if err = renderIndex(products); err != nil {
+	opts := renderOptions{
+		CheckedAt:  now,
+		FDAChecked: !skipUpdateCheck,
+	}
+	if err = renderIndex(products, opts); err != nil {
 		fmt.Println("Error rendering index:", err)
 		os.Exit(1)
 	}
@@ -124,7 +180,6 @@ func validateFDALabelLink(p product) error {
 	if _, err := labelAppNumber(p.FDALabelFile); err != nil {
 		return fmt.Errorf("Failed: FDA label file link '%s' for product '%s': %w", p.FDALabelFile, p.BrandName, err)
 	}
-	// TODO send a HEAD request to make sure the link is reachable?
 	return nil
 }
 
@@ -142,6 +197,12 @@ type product struct {
 	FDALabelRecencyNotFound bool          `json:"fda_label_not_found,omitempty"` // if we couldn't find a matching label in the FDA lookup
 	ColorClass              string        `json:"color_class,omitempty"`
 	ListPosition            int           `json:"list_position,omitempty"`
+
+	// Runtime metadata populated during catalog load and FDA checks.
+	SourceFile         string `json:"-"`
+	LatestFDALabelFile string `json:"-"`
+	LatestFDALabelDate string `json:"-"`
+	FDAApplicationNum  string `json:"-"`
 }
 
 func (p product) Validate() error {
@@ -163,6 +224,11 @@ func (p product) Validate() error {
 	// check the administration route is one in the list
 	if err := adminRouteEnum.CheckError(p.AdminRoute); err != nil {
 		return errors.Join(fmt.Errorf("Failed: Administration route '%s' for product '%s' is invalid. ", p.AdminRoute, p.BrandName), err)
+	}
+
+	// check the color class is one in the supported CSS palette
+	if err := colorClassEnum.CheckError(p.ColorClass); err != nil {
+		return errors.Join(fmt.Errorf("Failed: Color class '%s' for product '%s' is invalid. ", p.ColorClass, p.BrandName), err)
 	}
 
 	// validate each savings program's phone and link
@@ -248,6 +314,7 @@ func getCatalog() (productList, error) {
 		if err = json.Unmarshal(content, &p); err != nil {
 			return []product{}, errors.Join(errors.New("failed parsing JSON in file "+file), err)
 		}
+		p.SourceFile = medCatalogPath + file
 		products = append(products, p)
 	}
 
@@ -261,14 +328,19 @@ func slugify(s string) string {
 	return strings.Trim(slug, "-")
 }
 
-func renderIndex(products []product) error {
+type renderOptions struct {
+	CheckedAt  time.Time
+	FDAChecked bool
+}
+
+func renderIndex(products []product, opts renderOptions) error {
 	outputFile, err := os.Create(repoPath + "public/index.html")
 	if err != nil {
 		return errors.Join(errors.New("failed creating index.html"), err)
 	}
 	defer outputFile.Close()
 
-	if err = renderIndexToWriter(products, outputFile); err != nil {
+	if err = renderIndexWithOptions(products, opts, outputFile); err != nil {
 		return err
 	}
 
@@ -278,6 +350,13 @@ func renderIndex(products []product) error {
 }
 
 func renderIndexToWriter(products []product, w io.Writer) error {
+	return renderIndexWithOptions(products, renderOptions{
+		CheckedAt:  time.Now().UTC(),
+		FDAChecked: false,
+	}, w)
+}
+
+func renderIndexWithOptions(products []product, opts renderOptions, w io.Writer) error {
 	// open the index.gohtml file, read its content
 	content, err := os.ReadFile(repoPath + "index.gohtml")
 	if err != nil {
@@ -298,10 +377,22 @@ func renderIndexToWriter(products []product, w io.Writer) error {
 		return errors.Join(errors.New("failed parsing index.gohtml template"), err)
 	}
 
+	checkedAt := opts.CheckedAt
+	if checkedAt.IsZero() {
+		checkedAt = time.Now().UTC()
+	}
+	checkedAt = checkedAt.UTC()
+
 	data := struct {
-		Products []product
+		Products           []product
+		FDAChecked         bool
+		CheckedDateISO     string
+		CheckedDateDisplay string
 	}{
-		Products: products,
+		Products:           products,
+		FDAChecked:         opts.FDAChecked,
+		CheckedDateISO:     checkedAt.Format("2006-01-02"),
+		CheckedDateDisplay: checkedAt.Format("Jan 2, 2006"),
 	}
 
 	if err = t.Execute(w, data); err != nil {
